@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/react';
 import React from 'react';
 import { AUDIO_DEVICE_START_ERROR } from '@/constants/errorPatterns';
 import {
+  isInjectedPictureInPictureExit,
   isInjectedScriptStackOverflow,
   isOpaqueInjectedScriptError,
   isProxyRewrittenHostCall,
@@ -122,12 +123,13 @@ function beforeSendHandler(event: Sentry.ErrorEvent): Sentry.ErrorEvent | null {
   }
 
   // Raised by code that is not ours — though not always from outside our bundle, since
-  // `isProxyRewrittenHostCall` fires on events that also carry one of our chunks. All three read
+  // `isProxyRewrittenHostCall` fires on events that also carry one of our chunks. All four read
   // the stack frames, so none can be expressed as an `ignoreErrors` pattern.
   if (
     isOpaqueInjectedScriptError(event) ||
     isInjectedScriptStackOverflow(event) ||
-    isProxyRewrittenHostCall(event)
+    isProxyRewrittenHostCall(event) ||
+    isInjectedPictureInPictureExit(event)
   ) {
     return null;
   }
