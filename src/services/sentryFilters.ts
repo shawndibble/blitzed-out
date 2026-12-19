@@ -7,6 +7,7 @@
 
 interface FilterableFrame {
   filename?: string;
+  function?: string;
 }
 
 interface FilterableException {
@@ -126,4 +127,22 @@ export function isProxyRewrittenHostCall(event: FilterableEvent): boolean {
   }
 
   return false;
+}
+
+/**
+ * `exitPictureInPicture` rejecting with `InvalidStateError` from a frame outside our bundle.
+ *
+ * Nothing in `src/` touches Picture-in-Picture, so the call is injected script — observed on iOS
+ * Safari, attributed to the current route (`/PUBLIC`) as `global code` with the native frame
+ * beneath it. Scoped to the method name, not to `InvalidStateError`: our own Dexie transactions
+ * raise the same type, and those must keep reporting. A frame in our own bundle keeps the event.
+ */
+export function isInjectedPictureInPictureExit(event: FilterableEvent): boolean {
+  const exception = firstException(event);
+  if (!exception || exception.type !== 'InvalidStateError') return false;
+
+  const frames = exception.stacktrace?.frames;
+  if (!frames?.some((frame) => frame.function === 'exitPictureInPicture')) return false;
+
+  return !hasFrameIn(frames, OWN_BUNDLE_DIRECTORIES);
 }

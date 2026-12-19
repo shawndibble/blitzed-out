@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import RollButton from '@/views/Room/RollButton';
 import type { Settings } from '@/types/Settings';
+import { recordDiceRoll } from '@/services/playerStatsService';
+import { logger } from '@/utils/logger';
 
 let mockSettings: Partial<Settings>;
 // Writes through to mockSettings so re-renders observe the settings changes a
@@ -48,6 +50,10 @@ vi.mock('@/views/Room/HandsFreeDialog', () => ({
 
 vi.mock('@/services/analytics', () => ({
   analytics: { trackEngagement: vi.fn(), trackFeatureUsage: vi.fn() },
+}));
+
+vi.mock('@/utils/logger', () => ({
+  logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
 
 const renderRollButton = () =>
@@ -170,5 +176,35 @@ describe('RollButton hands-free integration', () => {
 
     expect(updateSettings).toHaveBeenCalledWith({ handsFree: false, readRoll: true });
     expect(await screen.findByText('play (30)')).toBeInTheDocument();
+  });
+});
+
+describe('RollButton stats recording', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockSettings = {
+      gameMode: 'solo',
+      room: 'PUBLIC',
+      boardUpdated: false,
+      hasSeenRollButton: true,
+    };
+  });
+
+  // Stats are best-effort: a failed IndexedDB write must not surface as an unhandled rejection.
+  it('logs a failed stats write instead of leaving the rejection unhandled', async () => {
+    const failure = new DOMException(
+      'Transaction is already committing or done.',
+      'InvalidStateError'
+    );
+    vi.mocked(recordDiceRoll).mockRejectedValueOnce(failure);
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+
+    renderRollButton();
+    fireEvent.click(screen.getByRole('button', { name: 'roll' }));
+
+    await vi.waitFor(() => expect(logger.error).toHaveBeenCalledWith(expect.any(String), failure));
+    expect(unhandled).not.toHaveBeenCalled();
+    process.off('unhandledRejection', unhandled);
   });
 });

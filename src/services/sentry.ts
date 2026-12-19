@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/react';
 import React from 'react';
 import { AUDIO_DEVICE_START_ERROR } from '@/constants/errorPatterns';
 import {
+  isInjectedPictureInPictureExit,
   isInjectedScriptStackOverflow,
   isOpaqueInjectedScriptError,
   isProxyRewrittenHostCall,
@@ -58,6 +59,17 @@ const IGNORED_ERROR_PATTERNS = [
   // `indexedDB.databases()` polling — vendor code, can't wrap. Exact `type: value` anchor: WebKit
   // reuses "SecurityError" for tainted-canvas access, which must still report. See security.md § Sentry.
   /^SecurityError: The operation is insecure\.$/,
+  // Firebase Auth's fetch to identitytoolkit never completed — offline, flaky mobile data, or a
+  // blocker. The UI already shows the localized retry message. The second pattern is that same
+  // failure after `toAuthError` wraps it, since `ignoreErrors` only sees the outermost error.
+  /\(auth\/network-request-failed\)/,
+  /^AuthError: Network error\. Please check your connection$/,
+  // WebKit's wording for a fetch cancelled by navigation or backgrounding — its AbortError.
+  /^TypeError: cancelled$/,
+  // Only headless bots lack it: every browser that can run this bundle has had it since 2019.
+  /^ReferenceError: queueMicrotask is not defined$/,
+  // Crypto-wallet browsers (Brave iOS) inject a provider script; nothing in `src/` touches it.
+  /evaluating 'window\.ethereum\./,
 ];
 
 /**
@@ -111,12 +123,13 @@ function beforeSendHandler(event: Sentry.ErrorEvent): Sentry.ErrorEvent | null {
   }
 
   // Raised by code that is not ours — though not always from outside our bundle, since
-  // `isProxyRewrittenHostCall` fires on events that also carry one of our chunks. All three read
+  // `isProxyRewrittenHostCall` fires on events that also carry one of our chunks. All four read
   // the stack frames, so none can be expressed as an `ignoreErrors` pattern.
   if (
     isOpaqueInjectedScriptError(event) ||
     isInjectedScriptStackOverflow(event) ||
-    isProxyRewrittenHostCall(event)
+    isProxyRewrittenHostCall(event) ||
+    isInjectedPictureInPictureExit(event)
   ) {
     return null;
   }

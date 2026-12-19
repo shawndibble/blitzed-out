@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isInjectedPictureInPictureExit,
   isInjectedScriptStackOverflow,
   isOpaqueInjectedScriptError,
   isProxyRewrittenHostCall,
@@ -230,5 +231,46 @@ describe('isProxyRewrittenHostCall', () => {
 
   it('ignores an event with no exception', () => {
     expect(isProxyRewrittenHostCall({})).toBe(false);
+  });
+});
+
+describe('isInjectedPictureInPictureExit', () => {
+  const pipEvent = (filenames: string[]) => ({
+    exception: {
+      values: [
+        {
+          type: 'InvalidStateError',
+          value: 'The object is in an invalid state.',
+          stacktrace: {
+            frames: [
+              ...filenames.map((filename) => ({ filename, function: 'global code' })),
+              { filename: '[native code]', function: 'exitPictureInPicture' },
+            ],
+          },
+        },
+      ],
+    },
+  });
+
+  it('drops the call attributed to the page route', () => {
+    expect(isInjectedPictureInPictureExit(pipEvent(['https://blitzedout.com/PUBLIC']))).toBe(true);
+  });
+
+  it('keeps the call when one of our own chunks is on the stack', () => {
+    expect(
+      isInjectedPictureInPictureExit(
+        pipEvent(['https://blitzedout.com/PUBLIC', 'https://blitzedout.com/assets/index-abc.js'])
+      )
+    ).toBe(false);
+  });
+
+  it('keeps an InvalidStateError from our own IndexedDB code', () => {
+    expect(
+      isInjectedPictureInPictureExit(
+        event('InvalidStateError', 'Transaction is already committing or done.', [
+          'https://blitzedout.com/PUBLIC',
+        ])
+      )
+    ).toBe(false);
   });
 });

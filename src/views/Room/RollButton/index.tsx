@@ -20,6 +20,7 @@ import { useDiceAnimationStore } from '@/stores/diceAnimationStore';
 import { vibrate } from '@/utils/haptics';
 import { useAuth } from '@/hooks/useAuth';
 import { recordDiceRoll } from '@/services/playerStatsService';
+import { logger } from '@/utils/logger';
 
 interface RollButtonProps {
   setRollValue: (value: number) => void;
@@ -140,9 +141,15 @@ const RollButton = forwardRef<RollButtonHandle, RollButtonProps>(function RollBu
     // getOrCreateStats can't race itself and produce duplicate stat rows on first roll.
     const ownerId = user?.uid || 'anonymous';
     const rolledValues = Array.isArray(roll.values) ? roll.values : [roll.values];
+    // Best-effort: a rejected IndexedDB write (e.g. a transaction Firefox already committed)
+    // costs one stat tick and must not surface as an unhandled rejection.
     void (async () => {
-      for (const value of rolledValues) {
-        await recordDiceRoll(ownerId, value);
+      try {
+        for (const value of rolledValues) {
+          await recordDiceRoll(ownerId, value);
+        }
+      } catch (error) {
+        logger.error('Failed to record dice roll stats', error);
       }
     })();
 
