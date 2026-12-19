@@ -28,6 +28,10 @@
       "pronounObject": "S'adapte à l'anatomie du joueur (lui/elle/iel)",
       "pronounPossessive": "S'adapte à l'anatomie du joueur (son/sa/son)",
       "pronounReflexive": "S'adapte à l'anatomie du joueur (lui-même/elle-même/soi-même)",
+      "fixedGender": "Balises à genre fixe",
+      "fixedGenderHelp": "Ajoutez |male ou |female à une balise anatomique pour toujours utiliser le mot de ce genre, quel que soit le joueur. Cela change seulement le texte, pas qui reçoit l’action.",
+      "fixedGenderExample": "{dominant} met la {génital|male} dans la {génital|female} de {soumis}",
+      "fixedGenderResult": "Michel met la bite dans la chatte de Jessica",
       "examples": "Voir les Exemples",
       "exampleAction": "{dominant} embrasse {soumis} sur le {torse}",
       "exampleResult": "Michel embrasse Jessica sur les seins"

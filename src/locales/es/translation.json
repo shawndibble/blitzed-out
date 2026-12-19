@@ -28,6 +28,10 @@
       "pronounObject": "Se adapta a la anatomía del jugador (él/ella/elle)",
       "pronounPossessive": "Se adapta a la anatomía del jugador (su/su/su)",
       "pronounReflexive": "Se adapta a la anatomía del jugador (sí mismo/sí misma/sí misme)",
+      "fixedGender": "Marcadores de género fijo",
+      "fixedGenderHelp": "Añade |male o |female a cualquier marcador de anatomía para usar siempre la palabra de ese género, sin importar quién juegue. Solo cambia el texto, no quién recibe la acción.",
+      "fixedGenderExample": "{dominante} mete {pronombre_posesivo|male} {genitales|male} en el {genitales|female} de {sumiso}",
+      "fixedGenderResult": "Miguel mete su polla en el coño de Jessica",
       "examples": "Ver Ejemplos",
       "exampleAction": "{dominante} besa a {sumiso} en el {pecho}",
       "exampleResult": "Miguel besa a Jessica en los pechos"
