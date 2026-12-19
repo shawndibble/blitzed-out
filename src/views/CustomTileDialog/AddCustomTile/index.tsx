@@ -423,6 +423,30 @@ export default function AddCustomTile({
                     {ANATOMY_TOKENS.map(renderTokenChip)}
                   </Box>
 
+                  <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
+                    {t('customTiles.placeholderHelp.fixedGender')}
+                  </Typography>
+                  <Typography variant="body2" sx={{ mb: 1, color: 'text.secondary' }}>
+                    {t('customTiles.placeholderHelp.fixedGenderHelp')}
+                  </Typography>
+                  <Box
+                    sx={{
+                      p: 1.5,
+                      mb: 2,
+                      bgcolor: 'background.paper',
+                      borderRadius: 1,
+                      fontFamily: 'monospace',
+                      fontSize: '0.85rem',
+                    }}
+                  >
+                    <Typography variant="body2" sx={{ mb: 1, color: 'text.secondary' }}>
+                      {t('customTiles.placeholderHelp.fixedGenderExample')}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: 'success.main', fontWeight: 'bold' }}>
+                      → {t('customTiles.placeholderHelp.fixedGenderResult')}
+                    </Typography>
+                  </Box>
+
                   {/* Example */}
                   <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 'bold' }}>
                     {t('customTiles.placeholderHelp.examples')}

@@ -28,6 +28,10 @@
       "pronounObject": "Passt sich der Anatomie an (ihn/sie/sie)",
       "pronounPossessive": "Passt sich der Anatomie an (sein/ihr/ihr)",
       "pronounReflexive": "Passt sich der Anatomie an (sich selbst/sich selbst/sich selbst)",
+      "fixedGender": "Platzhalter mit festem Geschlecht",
+      "fixedGenderHelp": "Hänge |male oder |female an einen Anatomie-Platzhalter an, um immer das Wort für dieses Geschlecht zu verwenden, egal wer spielt. Das ändert nur den Text, nicht wer die Aktion bekommt.",
+      "fixedGenderExample": "{dominant} steckt den {genital|male} in die {genital|female} von {devot}",
+      "fixedGenderResult": "Mike steckt den Schwanz in die Muschi von Jessica",
       "examples": "Beispiele ansehen",
       "exampleAction": "{dominant} küsst {devot} auf die {brust}",
       "exampleResult": "Mike küsst Jessica auf die Brüste"
