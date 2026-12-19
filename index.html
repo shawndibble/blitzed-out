@@ -99,101 +99,7 @@
     /></noscript>
 
     <!-- Critical CSS for performance -->
-    <style>
-      /* Roboto fallback fonts */
-      @font-face {
-        font-family: 'Roboto Fallback';
-        src: local('Arial'), local('Helvetica');
-        font-display: swap;
-        ascent-override: 92%;
-        descent-override: 24%;
-        line-gap-override: 0%;
-        size-adjust: 100%;
-      }
-
-      /* Critical app shell */
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        height: 100%;
-        font-family:
-          'Roboto Fallback',
-          -apple-system,
-          BlinkMacSystemFont,
-          'Segoe UI',
-          system-ui,
-          sans-serif;
-        line-height: 1.5;
-        color: #fff;
-      }
-
-      /* Fixed background gradient that adapts to system theme */
-      body::before {
-        content: '';
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        z-index: -1;
-        background: linear-gradient(
-          135deg,
-          rgba(15, 23, 42, 0.9) 0%,
-          rgba(30, 41, 59, 0.95) 20%,
-          rgba(51, 65, 85, 0.9) 40%,
-          rgba(30, 41, 59, 0.95) 60%,
-          rgba(15, 23, 42, 0.9) 80%,
-          rgba(2, 6, 23, 0.95) 100%
-        );
-      }
-
-      /* Light mode gradient for users with light color scheme preference */
-      body.theme-light::before {
-        background: linear-gradient(
-          135deg,
-          rgba(248, 250, 252, 0.9) 0%,
-          rgba(226, 232, 240, 0.95) 20%,
-          rgba(203, 213, 225, 0.9) 40%,
-          rgba(226, 232, 240, 0.95) 60%,
-          rgba(248, 250, 252, 0.9) 80%,
-          rgba(255, 255, 255, 0.95) 100%
-        );
-      }
-
-      body.theme-light {
-        color: #1e293b;
-      }
-
-      #root {
-        height: 100%;
-        color: #fff;
-      }
-
-      /* Light mode root element */
-      body.theme-light #root {
-        color: #1e293b;
-      }
-
-      /* Instant loading screen - shows immediately */
-      .instant-loading {
-        z-index: 9999;
-        font-family:
-          'Roboto Fallback',
-          -apple-system,
-          BlinkMacSystemFont,
-          'Segoe UI',
-          system-ui,
-          sans-serif;
-      }
-
-      /* Note: Loading spinner styles moved to /shared-loading.css */
-
-      /* Hide when React takes over */
-      .instant-loading.hidden {
-        display: none;
-      }
-    </style>
+    <style>@font-face{font-family:Roboto Fallback;src:local(Arial),local(Helvetica);font-display:swap;ascent-override:92%;descent-override:24%;line-gap-override:0%;size-adjust:100%}html,body{color:#fff;height:100%;margin:0;padding:0;font-family:Roboto Fallback,-apple-system,BlinkMacSystemFont,Segoe UI,system-ui,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif;line-height:1.5}body:before{content:"";z-index:-1;background:linear-gradient(135deg,#0f172ae6 0%,#1e293bf2 20%,#334155e6 40%,#1e293bf2 60%,#0f172ae6 80%,#020617f2 100%);width:100vw;height:100vh;position:fixed;top:0;left:0}body.theme-light:before{background:linear-gradient(135deg,#f8fafce6 0%,#e2e8f0f2 20%,#cbd5e1e6 40%,#e2e8f0f2 60%,#f8fafce6 80%,#fffffff2 100%)}body.theme-light{color:#1e293b}#root{color:#fff;height:100%}body.theme-light #root{color:#1e293b}.instant-loading{z-index:9999;font-family:Roboto Fallback,-apple-system,BlinkMacSystemFont,Segoe UI,system-ui,Roboto,Noto Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif}.instant-loading.hidden{display:none}</style>
 
     <title>Blitzed Out - An Adult Board Game Experience</title>
 
@@ -282,19 +188,19 @@
         }
       });
     </script>
-    <script type="module" crossorigin src="/assets/index-Do1hT6iz.js"></script>
-    <link rel="modulepreload" crossorigin href="/js/chunk-X7MYyryb.js">
-    <link rel="modulepreload" crossorigin href="/js/chunk-B-f8-plq.js">
-    <link rel="modulepreload" crossorigin href="/js/chunk-dWNJs0-t.js">
-    <link rel="modulepreload" crossorigin href="/js/chunk-DhCUF6E-.js">
-    <link rel="modulepreload" crossorigin href="/js/chunk-B4qg4w2u.js">
-    <link rel="modulepreload" crossorigin href="/js/chunk-u7bK_d3c.js">
-    <link rel="modulepreload" crossorigin href="/js/chunk-BnIuXEg1.js">
-    <link rel="modulepreload" crossorigin href="/js/chunk-DZ9q4wYs.js">
-    <link rel="modulepreload" crossorigin href="/js/chunk-D3H7Ss9e.js">
-    <link rel="modulepreload" crossorigin href="/js/chunk-Cq0QOBHJ.js">
-    <link rel="modulepreload" crossorigin href="/js/chunk-BxPFwgjH.js">
-    <link rel="modulepreload" crossorigin href="/js/chunk-DTIGWcq5.js">
+    <script type="module" crossorigin src="/assets/index-CrSMVLb1.js"></script>
+    <link rel="modulepreload" crossorigin href="/js/chunk-BZwcu8oy.js">
+    <link rel="modulepreload" crossorigin href="/js/chunk-TPBhdiy2.js">
+    <link rel="modulepreload" crossorigin href="/js/chunk-CNLMfDgZ.js">
+    <link rel="modulepreload" crossorigin href="/js/chunk-BOMbd-CI.js">
+    <link rel="modulepreload" crossorigin href="/js/chunk-Bn3yL38a.js">
+    <link rel="modulepreload" crossorigin href="/js/chunk-DZW5w4OO.js">
+    <link rel="modulepreload" crossorigin href="/js/chunk-BdOZAfgp.js">
+    <link rel="modulepreload" crossorigin href="/js/chunk-B1SVfopZ.js">
+    <link rel="modulepreload" crossorigin href="/js/chunk-DiM3wkRv.js">
+    <link rel="modulepreload" crossorigin href="/js/chunk-kEanD8CP.js">
+    <link rel="modulepreload" crossorigin href="/js/chunk-B3qJ2lD8.js">
+    <link rel="modulepreload" crossorigin href="/js/chunk-tKWt6jm4.js">
     <link rel="stylesheet" crossorigin href="/assets/index-zevn-Tif.css">
   </head>
   <body>
