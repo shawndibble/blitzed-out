@@ -216,3 +216,13 @@ describe('AddCustomTile tags input', () => {
     expect(addDraftTag).not.toHaveBeenCalled();
   });
 });
+
+describe('AddCustomTile placeholder help', () => {
+  it('explains the fixed-gender suffixes', async () => {
+    const user = userEvent.setup();
+    renderWithoutProviders(<Harness />);
+    await openPlaceholderHelp(user);
+
+    expect(screen.getByText('customTiles.placeholderHelp.fixedGenderHelp')).toBeInTheDocument();
+  });
+});

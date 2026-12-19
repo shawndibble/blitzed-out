@@ -28,6 +28,10 @@
       "pronounObject": "Adapts to player anatomy (him/her/them)",
       "pronounPossessive": "Adapts to player anatomy (his/her/their)",
       "pronounReflexive": "Adapts to player anatomy (himself/herself/themselves)",
+      "fixedGender": "Fixed Gender Tags",
+      "fixedGenderHelp": "Add |male or |female to any anatomy tag to always use that gender's word, no matter who is playing. This changes wording only, not who gets the action.",
+      "fixedGenderExample": "{dom} puts {pronoun_possessive|male} {genital|male} in {sub}'s {genital|female}",
+      "fixedGenderResult": "Mike puts his dick in Jessica's pussy",
       "examples": "See Examples",
       "exampleAction": "{dom} kisses {sub} on the {chest}",
       "exampleResult": "Mike kisses Jessica on the breasts"

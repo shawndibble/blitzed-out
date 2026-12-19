@@ -23,15 +23,28 @@ import i18next from 'i18next';
 export const ANATOMY_TOKEN_ALTERNATION = ANATOMY_PLACEHOLDERS.join('|');
 
 /**
- * Matches `{token}` and `{token|role}` for any supported anatomy placeholder.
+ * Pipe targets that name a literal gender (`{genital|female}`) rather than a
+ * player. They resolve identically on every path because no roster is needed.
+ */
+export const FIXED_GENDER_PIPES = ['male', 'female'] as const;
+export type FixedGenderPipe = (typeof FIXED_GENDER_PIPES)[number];
+
+export const isFixedGenderPipe = (target: string | undefined): target is FixedGenderPipe =>
+  FIXED_GENDER_PIPES.includes(target as FixedGenderPipe);
+
+/** Every valid `|target` after an anatomy token: a player slot or a fixed gender. */
+export const ANATOMY_PIPE_ALTERNATION = `dom|sub|other|self|${FIXED_GENDER_PIPES.join('|')}`;
+
+/**
+ * Matches `{token}` and `{token|target}` for any supported anatomy placeholder.
  *
  * The pipe target is captured but optional on purpose: only local multiplayer
- * can resolve a pipe to a specific player, and every other path (solo, online,
- * board preview) still has to render the token as *something* rather than leak
- * the raw `{genital|dom}` into the UI.
+ * can resolve a player pipe to a specific player, and every other path (solo,
+ * online, board preview) still has to render the token as *something* rather
+ * than leak the raw `{genital|dom}` into the UI.
  */
 export const anatomyTokenPattern = (): RegExp =>
-  new RegExp(`\\{(${ANATOMY_TOKEN_ALTERNATION})(?:\\|(dom|sub|other|self))?\\}`, 'g');
+  new RegExp(`\\{(${ANATOMY_TOKEN_ALTERNATION})(?:\\|(${ANATOMY_PIPE_ALTERNATION}))?\\}`, 'g');
 
 /**
  * Anatomy term mapping for a specific gender
@@ -213,6 +226,9 @@ export function replaceAnatomyPlaceholders(
   return action.replace(
     anatomyTokenPattern(),
     (match, placeholder: AnatomyPlaceholder, pipeTarget?: string) => {
+      // A literal gender names a body outright; no reader, slot or strap-on applies.
+      if (isFixedGenderPipe(pipeTarget)) return getAnatomyTerm(locale, pipeTarget, placeholder);
+
       // This path knows one player: the reader. A pipe aimed at anyone else —
       // `|other`, or a `|dom`/`|sub` slot the reader does not fill — names
       // somebody whose body it cannot know, and answering with the reader's

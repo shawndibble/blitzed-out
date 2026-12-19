@@ -6,8 +6,11 @@ import {
   replaceAnatomyPlaceholders,
   getRoleAwareAnatomyTerm,
   getGenericAnatomyTerms,
+  getAnatomyTerm,
+  isFixedGenderPipe,
   anatomyTokenPattern,
   ANATOMY_TOKEN_ALTERNATION,
+  ANATOMY_PIPE_ALTERNATION,
 } from './anatomyPlaceholderService';
 import type { AnatomyPlaceholder } from '@/types/localPlayers';
 import type { PlayerRole } from '@/types/Settings';
@@ -32,7 +35,7 @@ function capitalizeFirstLetterInCurlyBraces(string: string): string {
  * needs no edit here.
  */
 const pipedAnatomyPattern = new RegExp(
-  `\\{(${ANATOMY_TOKEN_ALTERNATION})\\|(dom|sub|other|self)\\}`,
+  `\\{(${ANATOMY_TOKEN_ALTERNATION})\\|(${ANATOMY_PIPE_ALTERNATION})\\}`,
   'g'
 );
 const contextualAnatomyPattern = new RegExp(
@@ -51,7 +54,10 @@ function replaceGenericAnatomyPlaceholders(action: string, locale: string): stri
   // `|dom` at, and leaving it unmatched would print the raw token on the tile.
   return action.replace(
     anatomyTokenPattern(),
-    (match, placeholder: AnatomyPlaceholder) => genericTerms[placeholder] || match
+    (match, placeholder: AnatomyPlaceholder, pipeTarget?: string) =>
+      isFixedGenderPipe(pipeTarget)
+        ? getAnatomyTerm(locale, pipeTarget, placeholder)
+        : genericTerms[placeholder] || match
   );
 }
 
@@ -137,6 +143,10 @@ function replacePipedAnatomyPlaceholders(
   const genericTerms = getGenericAnatomyTerms(locale);
 
   return action.replace(pipedAnatomyPattern, (_match, anatomyType, targetRole) => {
+    if (isFixedGenderPipe(targetRole)) {
+      return getAnatomyTerm(locale, targetRole, anatomyType as AnatomyPlaceholder);
+    }
+
     let targetPlayer: LocalPlayer | undefined;
     // A |dom or |sub pipe names the slot the player fills in this action; the
     // player's configured role only stands in when the pipe doesn't name one.
