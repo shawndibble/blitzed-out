@@ -26,7 +26,8 @@ describe('motion/react (unmocked)', () => {
     const el = screen.getByTestId('animated');
     // Real motion writes the initial values to inline style; the global mock
     // just forwards props, so this also proves vi.unmock took effect.
-    expect(el.style.opacity).toBe('0');
+    // motion renders a starting opacity of 0 as 0.001 so the content counts as painted.
+    expect(el.style.opacity).toBe('0.001');
     expect(el.style.transform).toContain('scale(0.8)');
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
