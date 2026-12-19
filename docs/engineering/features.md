@@ -56,7 +56,7 @@ Action text contains tokens replaced at gameplay time:
 
 - **Anatomy:** `{genital}` (dick/pussy, strap-on for a female dom in penetrative context), `{tip}` (tip/clit, strap-on tip under the same rule), `{hole}` (ass/pussy), `{chest}` (breasts/pecs), plus pronoun tokens.
 - **Role/target:** `{dom}`, `{sub}`, `{player}`, with piped variants like `{genital|dom}` and possessives like `{dom}'s {genital}`.
-- **Fixed gender:** `{genital|male}` / `{genital|female}` (any anatomy or pronoun token) name a literal body instead of a player, so `{dom} puts {pronoun_possessive|male} {genital|male} in {sub}'s {genital|female}` reads the same whoever fills the slots. Resolves on every path (local, online, solo, board preview), never strap-on swaps. The tile still shows to every pairing; gate who gets it with the group's anatomy requirement.
+- **Fixed gender:** `{genital|male}` / `{genital|female}` (any anatomy or pronoun token) name a literal body instead of a player, so `{dom} puts {pronoun_possessive|male} {genital|male} in {sub}'s {genital|female}` reads the same whoever fills the slots. Resolves on every path (local, online, solo, board preview), never strap-on swaps. Wording only: the tile is still dealt to every pairing (`anatomyRequirement` is stored on groups, but nothing filters by it at gameplay).
 
 The token list is declared once as `ANATOMY_PLACEHOLDERS` in `src/types/localPlayers.ts`; the `AnatomyPlaceholder` type, `getSupportedPlaceholders()`, all three token regexes (bare, piped, possessive), and the authoring UI's chip list derive from it. **No pattern edits** are ever needed. A new token is that array plus locale data in three files, per locale:
 
