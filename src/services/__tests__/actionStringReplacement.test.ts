@@ -87,6 +87,84 @@ describe('actionStringReplacement', () => {
     });
   });
 
+  describe('fixed-gender anatomy pipes', () => {
+    const action =
+      "{dom} puts {pronoun_possessive|male} {genital|male} in {sub}'s {genital|female}.";
+    const expected = "Alex puts his dick in Sam's pussy.";
+    const players: LocalPlayer[] = [
+      {
+        id: '1',
+        name: 'Alex',
+        role: 'dom',
+        gender: 'female',
+        order: 0,
+        isActive: true,
+        deviceId: 'd',
+        location: 0,
+        isFinished: false,
+      },
+      {
+        id: '2',
+        name: 'Sam',
+        role: 'sub',
+        gender: 'male',
+        order: 1,
+        isActive: false,
+        deviceId: 'd',
+        location: 0,
+        isFinished: false,
+      },
+    ];
+
+    it('names the gendered term regardless of who fills the slot (local)', () => {
+      expect(actionStringReplacement(action, 'dom', 'Alex', players, false, 'female', 'en')).toBe(
+        expected
+      );
+    });
+
+    it('resolves without a roster (solo/online)', () => {
+      expect(actionStringReplacement(action, 'dom', 'Alex', undefined, false, 'female', 'en')).toBe(
+        "Alex puts his dick in another player's pussy."
+      );
+    });
+
+    it('resolves in the board preview with and without a selected gender', () => {
+      const withGender = actionStringReplacement(
+        'a {genital|male}, a {genital|female}',
+        'dom',
+        'X',
+        undefined,
+        true,
+        'female',
+        'en'
+      );
+      const without = actionStringReplacement(
+        'a {genital|male}, a {genital|female}',
+        'dom',
+        'X',
+        undefined,
+        true
+      );
+      expect(withGender).toBe('A dick, a pussy');
+      expect(without).toBe('A dick, a pussy');
+    });
+
+    it('never straps on for a female pipe in a penetrative action', () => {
+      expect(
+        actionStringReplacement(
+          '{genital|female}',
+          'dom',
+          'Alex',
+          undefined,
+          false,
+          'female',
+          'en',
+          true
+        )
+      ).toBe('Pussy');
+    });
+  });
+
   describe('local multiplayer mode', () => {
     let localPlayers: LocalPlayer[];
 

@@ -34,11 +34,21 @@ const PROXY_REWRITE_DIRECTORIES = ['/__av/'];
 /** WebKit's illegal-invocation message, scoped to `window`'s own methods. */
 const DETACHED_WINDOW_CALL = /^Can only call Window\.\w+ on instances of Window$/;
 
+/**
+ * V8's illegal-invocation message. Unlike WebKit's it names no interface, so the message alone
+ * cannot tell a proxy's wrapped receiver from a method our own code detached.
+ */
+const V8_ILLEGAL_INVOCATION = /^Illegal invocation$/;
+
 /** A minified identifier with nothing else in it — no spaces, no punctuation. */
 const OPAQUE_TOKEN = /^[A-Za-z][A-Za-z0-9]{0,2}$/;
 
 function firstException(event: FilterableEvent): FilterableException | undefined {
   return event.exception?.values?.[0];
+}
+
+function isFrameIn(frame: FilterableFrame | undefined, directories: string[]): boolean {
+  return !!frame && directories.some((directory) => frame.filename?.includes(directory));
 }
 
 function hasFrameIn(frames: FilterableFrame[] | undefined, directories: string[]): boolean {
@@ -82,8 +92,8 @@ export function isInjectedScriptStackOverflow(event: FilterableEvent): boolean {
 }
 
 /**
- * A `window` method called with the wrong receiver, from a script a content-filter proxy
- * rewrote and re-served from our own origin.
+ * A host method called with the wrong receiver, from a script a content-filter proxy rewrote and
+ * re-served from our own origin.
  *
  * The proxy runs those scripts against a wrapped `window`, so every host method they forward
  * throws. Observed as `Window.setTimeout` from Firebase Auth's gapi iframe loader and
@@ -99,7 +109,21 @@ export function isInjectedScriptStackOverflow(event: FilterableEvent): boolean {
 export function isProxyRewrittenHostCall(event: FilterableEvent): boolean {
   const exception = firstException(event);
   if (!exception || exception.type !== 'TypeError') return false;
-  if (!DETACHED_WINDOW_CALL.test(exception.value ?? '')) return false;
 
-  return hasFrameIn(exception.stacktrace?.frames, PROXY_REWRITE_DIRECTORIES);
+  const message = exception.value ?? '';
+  const frames = exception.stacktrace?.frames;
+
+  if (DETACHED_WINDOW_CALL.test(message)) {
+    return hasFrameIn(frames, PROXY_REWRITE_DIRECTORIES);
+  }
+
+  // Chrome's wording for the same failure, seen 2026-12-10 when the proxy re-served our own
+  // bundle and an input's `checked` setter forwarded a wrapped element to the native one. With no
+  // interface in the message, require that it threw inside a proxied script: Sentry lists frames
+  // oldest first, so that is the last one.
+  if (V8_ILLEGAL_INVOCATION.test(message)) {
+    return isFrameIn(frames ? frames[frames.length - 1] : undefined, PROXY_REWRITE_DIRECTORIES);
+  }
+
+  return false;
 }

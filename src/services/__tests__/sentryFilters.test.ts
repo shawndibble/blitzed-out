@@ -144,6 +144,11 @@ describe('isInjectedScriptStackOverflow', () => {
 /** Both came from one session, so they share a prefix; the base64 tail is the original URL. */
 const PROXIED_GAPI = '/__av/AWqXWKQcJqVqwPNOxJUudo-oW0k8aHR0cHM6Ly9hcGlzLmdvb2dsZS5jb20';
 const PROXIED_GTAG = '/__av/AWqXWKSd9nMtGSRMocrda35FI9UoaHR0cHM6Ly93d3cuZ29vZ2xldGFn';
+/** The proxy re-serving our own entry and a shared chunk (`/assets/index-…`, `/js/chunk-…`). */
+const PROXIED_OWN_ENTRY =
+  '/__av/AWsbgBHApLEvseEz4BKFQzkWvfDyaHR0cHM6Ly9ibGl0emVkb3V0LmNvbS9hc3NldHMvaW5kZXgtRG8xaFQ2aXouanM';
+const PROXIED_OWN_CHUNK =
+  '/__av/AWsbgBFziiqD2daSfnJOV9KllZvPaHR0cHM6Ly9ibGl0emVkb3V0LmNvbS9qcy9jaHVuay1EVElHV2NxNS5qcw';
 
 describe('isProxyRewrittenHostCall', () => {
   // Firebase Auth's gapi iframe loader.
@@ -195,6 +200,32 @@ describe('isProxyRewrittenHostCall', () => {
         event('TypeError', 'Can only call Window.setTimeout on instances of Window')
       )
     ).toBe(false);
+  });
+
+  // Chrome Mobile, BLITZED-OUT-47: our own bundle re-served through the proxy, thrown from
+  // an input's `checked` setter. Oldest frame first, as Sentry stores them.
+  it("drops Chrome's Illegal invocation when it throws inside a proxied script", () => {
+    expect(
+      isProxyRewrittenHostCall(
+        event('TypeError', 'Illegal invocation', [
+          PROXIED_OWN_CHUNK,
+          PROXIED_OWN_ENTRY,
+          PROXIED_OWN_ENTRY,
+        ])
+      )
+    ).toBe(true);
+  });
+
+  it('keeps Illegal invocation thrown in our own bundle, even above a proxy frame', () => {
+    expect(
+      isProxyRewrittenHostCall(
+        event('TypeError', 'Illegal invocation', [PROXIED_GTAG, '/js/chunk-C9D6FGur.js'])
+      )
+    ).toBe(false);
+  });
+
+  it('keeps Illegal invocation with no frames to attribute it to', () => {
+    expect(isProxyRewrittenHostCall(event('TypeError', 'Illegal invocation'))).toBe(false);
   });
 
   it('ignores an event with no exception', () => {

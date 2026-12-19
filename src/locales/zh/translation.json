@@ -28,6 +28,10 @@
       "pronounObject": "根據玩家解剖調整（他/她/他们）",
       "pronounPossessive": "根據玩家解剖調整（他的/她的/他们的）",
       "pronounReflexive": "根據玩家解剖調整（他自己/她自己/他们自己）",
+      "fixedGender": "固定性别占位符",
+      "fixedGenderHelp": "在任意解剖占位符后添加 |male 或 |female，无论谁在玩都使用该性别的词语。这只改变文字，不改变由谁执行动作。",
+      "fixedGenderExample": "{支配者}将{代词_所有格|male}{生殖器|male}放入{顺从者}的{生殖器|female}",
+      "fixedGenderResult": "小明将他的鸡巴放入小美的阴道",
       "examples": "查看示例",
       "exampleAction": "{支配者} 親吻 {顺从者} 的 {胸部}",
       "exampleResult": "小明親吻小美的乳房"
